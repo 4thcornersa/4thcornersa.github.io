@@ -587,6 +587,8 @@ footer a:hover{color:var(--mint)}
   var AXN = {access:'وصول الزواحف',answers:'محتوى يجيب',structure:'بنية مقروءة آلياً',entity:'وضوح الكيان',render:'قابلية العرض'};
   var form=document.getElementById('scanForm'), site=document.getElementById('site'), btn=document.getElementById('scanBtn'), err=document.getElementById('scanErr'),
       prog=document.getElementById('progress'), res=document.getElementById('result'), steps=$('.pstep'), timer=null;
+  // Arabic counted nouns: 1, 2, 3–10, 11+
+  function cnt(n,one,two,few,many){ return n===1?one:(n===2?two:(n<=10?n+' '+few:n+' '+many)) }
   function esc(s){var d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML}
   function clean(v){ v=(v||'').trim(); if(!v) return ''; if(!/^https?:\/\//i.test(v)) v='https://'+v; try{ var u=new URL(v); return u.hostname.indexOf('.')>0?u.hostname:'' }catch(e){ return '' } }
   function runSteps(){ var i=0; steps.forEach(function(s){s.className='pstep'}); steps[0].className='pstep on';
@@ -607,7 +609,7 @@ footer a:hover{color:var(--mint)}
     var ax=''; Object.keys(AXN).forEach(function(k){ if(d.axes[k]==null) return; ax+='<div class="axb"><span>'+AXN[k]+'</span><b>'+d.axes[k]+'%</b><i><em data-w="'+d.axes[k]+'"></em></i></div>' });
     document.getElementById('axbars').innerHTML=ax;
     var pg=d.pages||['/'];
-    document.getElementById('rPages').innerHTML='فحصنا '+pg.length+(pg.length>2&&pg.length<11?' صفحات':' صفحة')+': '+pg.map(function(p){return '<span>'+esc(p)+'</span>'}).join('، ');
+    document.getElementById('rPages').innerHTML='فحصنا '+cnt(pg.length,'صفحة واحدة','صفحتين','صفحات','صفحة')+': '+pg.map(function(p){return '<span>'+esc(p)+'</span>'}).join('، ');
     setTimeout(function(){ $('.axb em').forEach(function(e){ e.style.width=e.getAttribute('data-w')+'%' }) },60);
 
     var fails=d.checks.filter(function(c){return !c.ok && c.weight>0}).sort(function(a,b){return b.weight-a.weight});
@@ -616,7 +618,7 @@ footer a:hover{color:var(--mint)}
     if(!fails.length) html='<li class="ok"><i>✓</i><div><b>لم نجد مشكلات في البنود الآلية</b><span>الخطوة التالية: قياس ظهورك الفعلي في إجابات المنصات.</span></div></li>';
     document.getElementById('issues').innerHTML=html;
     var rest=fails.length-3;
-    document.getElementById('more').textContent=(rest>0?'+'+rest+' ملاحظات أخرى في التقرير الكامل · ':'')+passed+' بنود سليمة';
+    document.getElementById('more').textContent=(rest>0?cnt(rest,'ملاحظة أخرى','ملاحظتان أخريان','ملاحظات أخرى','ملاحظة أخرى')+' في التقرير الكامل · ':'')+cnt(passed,'بند سليم','بندان سليمان','بنود سليمة','بنداً سليماً');
 
     var ai=d.ai, card=document.getElementById('aicard');
     if(ai && !ai.error){
